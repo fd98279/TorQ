@@ -77,7 +77,6 @@ freeformrdbdate:{[dict;parameter]
 checkaggregations:{[dict]
     input:dict`aggregations;
     .dataaccess.checkcolumns[dict`tablename;raze last each input;`aggregations];
-    columns:distinct(raze/)get input;
     dict:checkcolumns[dict`tablename;raze last each input;`aggregations];
     inputfuncs:key input;
     if[(`distinct in key input)&(not ((count flip(key[input]where count each get input;raze input)))=1); '`$.schema.errors[`distinctagg;`errormessage]]
@@ -123,7 +122,6 @@ checkfreeformby:{[dict]
  };
 
 checkfreeformcolumns:{[dict]
-    example:"sym,time,mid:0.5*bidprice+askprice";
     validfuncs:`avg`cor`count`cov`dev`distinct`first`last`max`med`min`prd`sum`var`wavg`wsum`0`1`2`3`4`5`6`7`8`9`;
     cond:(dict`freeformcolumn),",",(dict`freeformcolumn);
     cond:"," vs cond;

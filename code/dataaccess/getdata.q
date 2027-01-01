@@ -7,7 +7,6 @@ getdata:{[inputparams]
 // [input parameters dict] generic function acting as main access point for data retrieval
   if[1b~inputparams`getquery;:.dataaccess.buildquery[inputparams]];
   // validate input passed to getdata
-  usersdict:inputparams;
   inputparams:@[.dataaccess.checkinputs;inputparams;.requests.error[requestnumber;]];
   // log success of checkinputs 
   .lg.o[`getdata;"getdata Request Number: ",(string requestnumber)," checkinputs passed"];

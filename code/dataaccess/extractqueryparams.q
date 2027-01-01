@@ -30,7 +30,7 @@ extractpartitionfilter:{[inputparams;queryparams]
   //If an RDB return the partitionfilters as empty
   if[`rdb~inputparams[`metainfo;`proctype];:@[queryparams;`partitionfilter;:;()]];
   //Get the  partition range function 
-  getpartrangef:.checkinputs.gettableproperty[inputparams;`getpartitionrange];
+  .checkinputs.gettableproperty[inputparams;`getpartitionrange];
   // Get the time column
   timecol:inputparams`timecolumn;
   // Get the time range function

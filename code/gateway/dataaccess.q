@@ -139,7 +139,7 @@ attributesrouting:{[options;procdict]
     //if int partitioned adjust rdb partition range to cover all periods up to days end to facilitate correct grouping of partitions
     if[`rdb in key procdict and 7h~tp; procdict[`rdb]:(first[procdict `rdb];-1+`long$01D00 + last procdict `rdb)];
     // See if any of the provided partitions are with the requested ones
-    procdict:{[x;timespan] (all x within timespan) or any timespan within x}[;timespan] each procdict;
+    procdict:{[x;span] (all x within span) or any span within x}[;timespan] each procdict;
     // Only return appropriate partitions
     types:(key procdict) where value procdict;
     // If the partitions are out of scope of processes then error
@@ -155,11 +155,11 @@ partdict:{[input]
     // Remove duplicate servertypes from the gw.servers
     servers:select from .gw.servers where i=(first;i)fby servertype;
     // extract the procs which have the table defined
-    servers:select from servers where {[x;tabname]tabname in @[x;`tables]}[;tabname] each attributes;
+    servers:select from servers where {[x;tn]tn in @[x;`tables]}[;tabname] each attributes;
     // Create a dictionary of the attributes against servertypes
     procdict:exec servertype!attributes[;`partition] from servers;
     // If the response is a dictionary index into the tablename
-    procdict:@[procdict;key procdict;{[x;tabname]if[99h=type x;:x[tabname]];:x}[;tabname]];
+    procdict:@[procdict;key procdict;{[x;tn]if[99h=type x;:x[tn]];:x}[;tabname]];
     // returns the dictionary as min date/ max date
     procdict:asc @[procdict;key procdict;{:(min x; max x)}];
     // prevents overlap if more than one process contains a specified date
@@ -178,11 +178,11 @@ adjustqueries:{[options;part]
     // remove duplicate servertypes from the gw.servers
     servers:select from .gw.servers where i=(first;i)fby servertype;
     // extract the procs which have the table defined
-    servers:select from servers where {[x;tabname]tabname in @[x;`tables]}[;tabname] each attributes;
+    servers:select from servers where {[x;tn]tn in @[x;`tables]}[;tabname] each attributes;
     // create a dictionary of the attributes against servertypes
     procdict:exec servertype!attributes[;`partition] from servers;
     // if the response is a dictionary index into the tablename
-    procdict:@[procdict;key procdict;{[x;tabname]if[99h=type x;:x[tabname]];:x}[;tabname]];
+    procdict:@[procdict;key procdict;{[x;tn]if[99h=type x;:x[tn]];:x}[;tabname]];
     // create list of all available partitions
     possparts:raze value procdict;
 
