@@ -88,6 +88,25 @@ readonly:@[value;`.readonly.enabled;0b]
 valp:$[`.pm.valp ~ key `.pm.valp;.pm.valp;.gw.readonly;{value parse x};value]
 val:$[`.pm.val ~ key `.pm.val;.pm.val;.gw.readonly;reval;eval]
 
+// Message size limits, measured as serialized bytes using -22!.
+// A limit of 0Wj disables the corresponding check.
+maxquerybytes:@[value;`.gw.maxquerybytes; 10000000j]
+maxresultbytes:@[value;`.gw.maxresultbytes; 100000000j]
+messagesize:{[x] @[{-22!x};x;0Wj]}
+withinlimit:{[limit;x] $[limit>=0Wj;1b;limit>messagesize x]}
+checkquery:{[query]
+  if[not ((type query) in 10 0 100 101 102 103 104 105 106 107 108 109 110 111 112);
+    :.gw.errorprefix,"invalid query type: ",string type query];
+  if[not .gw.withinlimit[.gw.maxquerybytes;query];
+    :.gw.errorprefix,"query size limit exceeded: ",string .gw.messagesize[query]," bytes (max ",string .gw.maxquerybytes,")"];
+  :"";
+  }
+checkresult:{[result]
+  if[not .gw.withinlimit[.gw.maxresultbytes;result];
+    :.gw.errorprefix,"result size limit exceeded: ",string .gw.messagesize[result]," bytes (max ",string .gw.maxresultbytes,")"];
+  :"";
+  }
+
 eod:0b
 seteod:{[b] .lg.o[`eod;".gw.eod set to ",string b]; eod::b;}    // called by wdb.q during EOD
 checkeod:{[IDS].gw.eod&1<count distinct$[11h=type ids:raze IDS;ids;exec servertype from .gw.servers where any serverid in/:ids]}    // check if eod reload affects query
@@ -239,6 +258,10 @@ sendclientreply:{[queryid;result;status]
  querydetails:queryqueue[queryid];
  // if query has already been sent an error, don't send another one
  if[querydetails`error; :()];
+ if[status;
+   rerr:.gw.checkresult[result];
+   if[count rerr; result:rerr; status:0b];
+   ];
  tosend:$[()~querydetails[`postback];
    result;
    querydetails[`postback],enlist[querydetails`query],enlist result];
@@ -384,12 +407,13 @@ asyncexecjpts:{[query;servertype;joinfunction;postback;timeout;sync]
    :();
    ];
   ];
+ qerr:.gw.checkquery[query];
  query:({[u;q]$[`.pm.execas ~ key `.pm.execas;value (`.pm.execas; q; u);`.pm.valp ~ key `.pm.valp; .pm.valp q; value q]}; .z.u; query);
  /- if sync calls are allowed disable async calls to avoid query conflicts
+ errstr:qerr;
  $[.gw.synccallsallowed and .z.K<3.6;
-   errstr:.gw.errorprefix,"only synchronous calls are allowed";
-   [errstr:"";
-   if[99h<>type servertype;
+   [if[not count errstr; errstr:.gw.errorprefix,"only synchronous calls are allowed"]];
+   [if[99h<>type servertype;
      // its a list of servertypes e.g. `rdb`hdb
      servertype:distinct servertype,();
      errcheck:@[getserverids;servertype;{.gw.errorprefix,x}];
@@ -432,6 +456,8 @@ syncexecjpre36:{[query;servertype;joinfunction]
      .gw.formatresponse[0b;1b;"User is not permissioned to run this query from the gateway"];
     ];
   ];
+ qerr:.gw.checkquery[query];
+ if[count qerr;.gw.formatresponse[0b;1b;qerr]];
  // check if we have all the servers active
  serverids:@[getserverids;servertype;{.gw.formatresponse[0b;1b;.gw.errorprefix,x]}];
  // check if gateway in eod reload phase
@@ -519,11 +545,26 @@ pc:{
 .gw.call:enlist[0i]!enlist 0b;
 pgs:{.gw.call,:enlist[x]!enlist y};
 
+// malformed application payloads are reported with the standard error envelope
+// instead of tearing down the client connection. Transport framing itself is
+// validated by q IPC before .z.pg/.z.ps are invoked.
+.gw.ipcsync:0b;
+.gw.ipherr:{[e]
+  err:.gw.errorprefix,"malformed IPC request: ",e;
+  .lg.w[`gateway;err];
+  $[.gw.ipcsync;
+    .gw.formatresponse[0b;1b;err];
+    @[neg .z.w;.gw.formatresponse[0b;0b;err];()]]
+  };
+.gw.iph:{[sync;f;arg] .gw.pgs[.z.w;sync]; .gw.ipcsync::sync; @[f;arg;.gw.ipherr]};
+.gw.pgh:{[f;arg] .gw.iph[1b;f;arg]};
+.gw.psh:{[f;arg] .gw.iph[0b;f;arg]};
+
 // override message handlers
 .dotz.set[`.z.pc;{x@y;.gw.pc[y]}@[value;.dotz.getcommand[`.z.pc];{{[x]}}]];
 .dotz.set[`.z.po;{x@y;.gw.po[y]}@[value;.dotz.getcommand[`.z.po];{{[x]}}]];
-.dotz.set[`.z.pg;{.gw.pgs[.z.w;1b];x@y}@[value;.dotz.getcommand[`.z.pg];{{[x]}}]];
-.dotz.set[`.z.ps;{.gw.pgs[.z.w;0b];x@y}@[value;.dotz.getcommand[`.z.ps];{{[x]}}]];
+.dotz.set[`.z.pg;.gw.pgh@[value;.dotz.getcommand[`.z.pg];{{[x]}}]];
+.dotz.set[`.z.ps;.gw.psh@[value;.dotz.getcommand[`.z.ps];{{[x]}}]];
 // only wrap .z.ws if it is already defined
 if[@[{value x;1b};`.z.ws;{0b}];.dotz.set[`.z.ws;{.gw.pgs[.z.w;0b];x@y}value .dotz.getcommand[`.z.ws]]];
 

@@ -8,6 +8,8 @@ synccallsallowed:0b             // whether synchronous calls are allowed
 querykeeptime:0D00:30           // the time to keep queries in the
 errorprefix:"error: "           // the prefix for clients to look for in error strings
 clearinactivetime:0D01:00       // the time to keep inactive handle data
+maxquerybytes:10000000j         // max serialized inbound query size in bytes; 0Wj disables
+maxresultbytes:100000000j       // max serialized outbound result size in bytes; 0Wj disables
 
 \d .kxdash
 enabled:0b                      // Functionality for parsing and handling kx dashboard queries - disabled by default

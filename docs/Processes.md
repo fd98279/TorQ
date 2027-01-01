@@ -213,6 +213,36 @@ If postback functions are used, the error string will be posted back
 within the postback function (i.e. it will be packed the same way as a
 valid result).
 
+### Message Size Limits and Malformed Frames
+
+The gateway enforces serialized-byte limits (measured with `-22!`) on
+inbound queries and outbound results:
+
+-   `.gw.maxquerybytes` (default `10000000j`, 10 MB) rejects an oversized
+    or invalid query before it is queued, returning
+    `"error: query size limit exceeded: <n> bytes (max <limit>)"` or
+    `"error: invalid query type: <type>"` through the normal
+    `formatresponse` path (including postback wrapping for async calls).
+-   `.gw.maxresultbytes` (default `100000000j`, 100 MB) converts an
+    oversized result into
+    `"error: result size limit exceeded: <n> bytes (max <limit>)"`
+    before it is sent to the client.
+-   Setting either limit to `0Wj` disables that check. Both settings are
+    also exposed in `config/settings/gateway.q`.
+
+Malformed IPC framing is handled at two layers. On the wire, kdb+ IPC
+messages have an 8-byte little-endian length header (including the header
+itself) followed by the serialized payload; the q runtime validates the
+length and deserializes the payload before invoking `.z.pg`/`.z.ps`, so
+truncated, oversized-header or non-deserializable frames are rejected or
+the connection is closed by q without reaching gateway application code.
+At the application layer, the gateway wraps `.z.pg` and `.z.ps` with
+`.gw.pgh`/`.gw.psh`; any exception raised while handling a parsed message
+is caught by `.gw.iph`/`.gw.ipherr` and returned as
+`"error: malformed IPC request: <detail>"` (re-signalled as an error for
+sync calls, or sent as an async error envelope on `neg .z.w` for async
+calls) so the gateway remains available for subsequent requests.
+
 ### Client Calls
 
 There are four main client calls. The .gw.sync\* methods should only be
