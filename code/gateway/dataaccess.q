@@ -64,7 +64,7 @@ getdata:{[o]
     // Get the Procs
     if[not `procs in key o;o[`procs]:attributesrouting[o;partdict[o]]];
     // Get Default process behavior
-    default:`timeout`postback`sublist`getquery`queryoptimisation`postprocessing!(0Wn;();0W;0b;1b;{:x;});
+    default:`timeout`postback`sublist`getquery`optimisation`postprocessing!(0Wn;();0W;0b;1b;{:x;});
     // Use upserting logic to determine behaviour
     options:default,o;
     if[`ordering in key o;options[`ordering]: go each options`ordering];

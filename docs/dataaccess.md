@@ -96,7 +96,7 @@ The `getdata` function is split into three sub functions:` .dataaccess.checkinpu
 |ordering      |No       |enlist(\`desc\`bidprice)                                                                  |                 |List ordering results ascending or descending by column
 |renamecolumn  |No       | \`old1\`old2\`old3!\`new1\`new2\`new3                                                    |                 |Either a dictionary of old!new or list of column names|
 |postprocessing|No       |{flip x}                                                                                  |                 |Post-processing of the data|
-|queryoptimisation|No    |0b                                                                                        |                 |Determines whether the query optimiser should be turned on/off, Default is 1b|
+|optimisation  |No    |0b                                                                                        |                 |Determines whether the query optimiser should be turned on/off, Default is 1b|
 |sublist       |No       |42                                                                                        |                 |[Sublist](https://code.kx.com/q/ref/sublist/)|
 |getquery      |No       |1b                                                                                        |                 |Runs `.dataaccess.buildquery` in each of the processes|
 
@@ -475,7 +475,7 @@ This is done by:
 
 Furthermore, columns are ordered to put date then sym columns to the left.
 
-Optimisation can be toggled off by setting the value of ``` `queryoptimisation``` in the input dictionary to `0b`.
+Optimisation can be toggled off by setting the value of ``` `optimisation``` in the input dictionary to `0b`.
 
 ### Debugging and Optimisation
 
