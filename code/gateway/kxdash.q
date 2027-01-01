@@ -13,8 +13,8 @@ dashexec:{[q;s;j]
 // return a dict of status and result, along with the params
 // add a flag to the start of the list to stop dictionaries collapsing
 // to tables in the join function
-dashremote:{[q;dashparams]
- (`kxdash;dashparams,`status`result!@[{(1b;value x)};q;{(0b;x)}])
+dashremote:{[q;dp]
+ (`kxdash;dp,`status`result!@[{(1b;value x)};q;{(0b;x)}])
  }
 
 // join function used for dashboard results

@@ -19,8 +19,8 @@ updatelogger:{[reqno;swapdict]
     :-1;
     };
 
-error:{[reqno;error]
-    if[reqno=-1;'error];
-    updatelogger[reqno;`endtime`error`success!(.proc.cp[];`$error;0b)];
-    'error;
+error:{[reqno;err]
+    if[reqno=-1;'err];
+    updatelogger[reqno;`endtime`error`success!(.proc.cp[];`$err;0b)];
+    'err;
     };

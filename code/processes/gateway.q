@@ -218,13 +218,13 @@ addservertoquery:{[queryid;servertype;serverh] .[`.gw.results;(queryid;1);{.[x;(
 deleteresult:{[queryid] .gw.results : (queryid,()) _ .gw.results}
 
 // add a result coming back from a server
-addserverresult:{[queryid;results]
- serverid:$[@[value;`.finspace.enabled;0b];
+addserverresult:{[queryid;res]
+ sid:$[@[value;`.finspace.enabled;0b];
     first exec serverid from .gw.servers where handle=.z.w;
     first exec serverid from .gw.servers where active, handle=.z.w];
  if[queryid in key .gw.results;
-  .[`.gw.results;(queryid;1;.gw.results[queryid;1;;0]?serverid;1);:;results];
-  .[`.gw.results;(queryid;1;.gw.results[queryid;1;;0]?serverid;2);:;1b]
+  .[`.gw.results;(queryid;1;.gw.results[queryid;1;;0]?sid;1);:;res];
+  .[`.gw.results;(queryid;1;.gw.results[queryid;1;;0]?sid;2);:;1b]
   ];
  setserverstate[.z.w;0b];
  runnextquery[];
@@ -300,7 +300,7 @@ removeserverhandle:{[serverh]
  activeServerIDs:exec serverid from .gw.servers where active, handle<>serverh;
  activeServerTypes:distinct exec servertype from .gw.servers where active, handle<>serverh;
 
- qids2:where {[res;id;aIDs;aTypes] 
+ qids2:where {[res;_id;aIDs;aTypes] 
   s:where not res[1;;2]; 
   $[11h=type s; not all s in aTypes; not all any each s in\: aIDs] 
   }[;serverid;activeServerIDs;activeServerTypes] each results _ 0Ni;
@@ -581,7 +581,7 @@ while[.servers.DISCOVERYREGISTER and 0 = count .servers.getservers[`proctype;`di
  .servers.retrydiscovery[]]
 
 // When new connections come in from the discovery service, try to reconnect
-.servers.addprocscustom:{[connectiontab;procs]
+.servers.addprocscustom:{[_connectiontab;_procs]
  // retry connections
  .servers.retry[];
  // add any new connections
@@ -622,9 +622,9 @@ setattributes:{ [prcnme;prctyp;att]
  update attributes:(enlist att) from `.servers.SERVERS where procname=prcnme,proctype=prctyp;
  /- update attributes on gateway
  if[ prctyp in exec servertype from .gw.servers;
-   h:first exec w from .servers.SERVERS where procname=prcnme,proctype=prctyp;
+   srvhandle:first exec w from .servers.SERVERS where procname=prcnme,proctype=prctyp;
    update attributes:(enlist (first exec attributes from .servers.SERVERS where procname=prcnme,proctype=prctyp))
-   from `.gw.servers where handle=h; ]
+   from `.gw.servers where handle=srvhandle; ]
  };
 
 // Add calls to the timer

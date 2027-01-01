@@ -26,7 +26,7 @@ if[not@[value;`SAVED.ORIG;0b]; / onetime save only
     txtc:txt[neg 60-last system"c"];txtC:txt[neg 60-last system"C"];
     pzlist:` sv'`.z,'`pw`po`pc`pg`ps`pi`ph`pp`ws`exit;
     .dotz.undef:pzlist where not @[{not(::)~value x};;0b] each pzlist;
-    .dotz.set[`.z.pw;.dotz.pw.ORIG:@[.:;.dotz.getcommand[`.z.pw];{{[x;y]1b}}]];
+    .dotz.set[`.z.pw;.dotz.pw.ORIG:@[.:;.dotz.getcommand[`.z.pw];{{[_x;_y]1b}}]];
     .dotz.set[`.z.po;.dotz.po.ORIG:@[.:;.dotz.getcommand[`.z.po];{;}]];
     .dotz.set[`.z.pc;.dotz.pc.ORIG:@[.:;.dotz.getcommand[`.z.pc];{;}]];
     .dotz.set[`.z.wo;.dotz.wo.ORIG:@[.:;.dotz.getcommand[`.z.wo];{;}]];
