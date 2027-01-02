@@ -24,7 +24,7 @@ checkdictionary:{[dict]
   };
 
 isdictionary:{[dict]$[99h~type dict;:dict;'`$.schema.errors[`isdictionary;`errormessage]]};
-checkkeytype:{[dict]11h~type key dict};
+checkkeytype:{[dict]$[0=count key dict;1b;11h~type key dict]};
 checkrequiredparams:{[dict]all .checkinputs.getrequiredparams[]in key dict};
 getrequiredparams:{[]exec parameter from .checkinputs.checkinputsconfig where required}
 checkparamnames:{[dict]all key[dict]in .checkinputs.getvalidparams[]};

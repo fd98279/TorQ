@@ -45,6 +45,7 @@ formatstring:{[str;params]
   if[not 99h~type params;params:enlist[`]!enlist[params]];
   if[not 11h~type key params;:params];
   params:where[abs[type each params]within 1 19]#params;
+  if[not "{" in str; :str];
   params:-1_/:.Q.s each params;
   ssr/[str;"{",'string[key params],'"}";get params]
  };
