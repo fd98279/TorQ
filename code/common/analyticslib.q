@@ -77,7 +77,7 @@ pivot:{[args]
 	
 intervals:{[args]
     / Call general checkargs function
-    checkargs[args;`start`end`interval`round;("MmuUjJhHNnVvDdPpB")];
+    checkargs[args;`start`end`interval;("MmuUjJhHNnVvDdPpBTt")];
     / Error checks specific to intervals
     if[args[`start]>args[`end];'`$"start time should be less than end time"];
     if[not (type args[`start`end]) in `short$5,6,7,(12+til 8) except 15; '`$"start and end must be of same type and must be one of timestamp, month, date, timespan, minute, second, time"];
