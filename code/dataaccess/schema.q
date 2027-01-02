@@ -12,7 +12,7 @@ returnone:`first`last`avg`count`dev`max`med`min`prd`sum`var`wavg`wsum;
 // functions with two inputs required for aggregations
 dvalidfuncs:`cor`cov`wavg`wsum;
 // allowed functions and numerals for freeform queries
-validfreeformfuncs:`avg`cor`count`cov`dev`distinct`first`last`max`med`min`prd`sum`var`wavg`wsum`0`1`2`3`4`5`6`7`8`9`;
+validfreeformfuncs:`avg`cor`count`cov`dev`distinct`first`last`max`med`min`prd`sum`sumsq`var`wavg`wsum`0`1`2`3`4`5`6`7`8`9`;
 // dictionary used to define timescale for time bucket intervals
 timebarmap:`nanosecond`timespan`microsecond`second`minute`hour`day!1 1 1000 1000000000 60000000000 3600000000000 86400000000000;
 // load in error messages for checkinputs
